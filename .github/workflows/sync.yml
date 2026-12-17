@@ -1,0 +1,16 @@
+name: sync-model-catalog
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch: {}
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: curl -sfL https://models.dev/api.json -o api.json
+      - run: |
+          git config user.name "mirror-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add api.json && git commit -m "sync $(date -u +%F)" || echo "no change"
+          git push
